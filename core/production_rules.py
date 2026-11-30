@@ -1,8 +1,24 @@
+
+import random
+import math
+from numbers import Real
+
 from core.symbols import NonTerminal, Terminal
 
 
 class ProductionRule:
-    def __init__(self, source, targets):
+    VALID_OPERATIONS = {
+        None,
+        "SPLIT_LONGEST_AXIS"
+    }
+
+    def __init__(
+        self,
+        source,
+        targets,
+        spatial_operation=None,
+        weight=1.0
+    ):
         if not isinstance(source, NonTerminal):
             raise TypeError("Source must be a NonTerminal.")
 
@@ -11,12 +27,23 @@ class ProductionRule:
 
         for target in targets:
             if not isinstance(target, (NonTerminal, Terminal)):
-                raise TypeError(
-                    "Every target must be a NonTerminal or Terminal."
-                )
+                raise TypeError("Invalid target symbol.")
+
+        if spatial_operation not in self.VALID_OPERATIONS:
+            raise ValueError("Invalid spatial operation.")
+
+        if (
+            isinstance(weight, bool)
+            or not isinstance(weight, Real)
+            or not math.isfinite(weight)
+            or weight <= 0
+        ):
+            raise ValueError("Weight must be a positive finite number.")
 
         self.source = source
         self.targets = targets.copy()
+        self.spatial_operation = spatial_operation
+        self.weight = float(weight)
 
 
 class ProductionRuleSet:
@@ -43,11 +70,13 @@ class ProductionRuleSet:
         ]
 
     def get_random_rule(self, symbol):
-        import random
-
         matching_rules = self.get_rules_for(symbol)
 
         if not matching_rules:
             return None
 
-        return random.choice(matching_rules)
+        return random.choices(
+            matching_rules,
+            weights=[rule.weight for rule in matching_rules],
+            k=1
+        )[0]

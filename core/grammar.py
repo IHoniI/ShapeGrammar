@@ -142,3 +142,49 @@ def subdivide(node, current_depth, max_depth, min_dimension=15):
 
     subdivide(child1, current_depth + 1, max_depth, min_dimension)
     subdivide(child2, current_depth + 1, max_depth, min_dimension)
+
+
+def split_n(scope, axis, number_of_parts, min_dimension=15):
+    if axis not in ("X", "Y", "Z"):
+        raise ValueError("Invalid axis.")
+
+    if not isinstance(number_of_parts, int) or number_of_parts < 2:
+        raise ValueError("number_of_parts must be at least 2.")
+
+    if axis == "X":
+        min_value = scope.box.min_x
+        max_value = scope.box.max_x
+    elif axis == "Y":
+        min_value = scope.box.min_y
+        max_value = scope.box.max_y
+    else:
+        min_value = scope.box.min_z
+        max_value = scope.box.max_z
+
+    dimension = max_value - min_value
+
+    if dimension < number_of_parts * min_dimension:
+        raise ValueError("Area is too small for this split.")
+
+    step = dimension / number_of_parts
+    scopes = []
+
+    for i in range(number_of_parts):
+        box = scope.box.copy()
+
+        start = min_value + i * step
+        end = min_value + (i + 1) * step
+
+        if axis == "X":
+            box.min_x = start
+            box.max_x = end
+        elif axis == "Y":
+            box.min_y = start
+            box.max_y = end
+        else:
+            box.min_z = start
+            box.max_z = end
+
+        scopes.append(Scope(box, scope.symbol))
+
+    return scopes
