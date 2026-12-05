@@ -1,4 +1,3 @@
-
 import random
 import math
 from numbers import Real
@@ -20,7 +19,8 @@ class ProductionRule:
         source,
         targets,
         spatial_operation=None,
-        weight=1.0
+        weight=1.0,
+        split_ratios=None
     ):
         if not isinstance(source, NonTerminal):
             raise TypeError("Source must be a NonTerminal.")
@@ -43,10 +43,19 @@ class ProductionRule:
         ):
             raise ValueError("Weight must be a positive finite number.")
 
+        if split_ratios is not None:
+            if not spatial_operation:
+                raise ValueError("split_ratios requires a spatial_operation.")
+            if len(split_ratios) != len(targets):
+                raise ValueError("Length of split_ratios must match the number of targets.")
+            if any(not isinstance(r, (int, float)) or not math.isfinite(r) or r <= 0 for r in split_ratios):
+                raise ValueError("Ratios must be positive finite numbers.")
+
         self.source = source
         self.targets = targets.copy()
         self.spatial_operation = spatial_operation
         self.weight = float(weight)
+        self.split_ratios = split_ratios
 
 
 class ProductionRuleSet:

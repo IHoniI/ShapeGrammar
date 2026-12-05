@@ -6,7 +6,8 @@ from core.symbols import NonTerminal
 
 from core.grammar import (
     get_longest_axis,
-    split_n
+    split_n,
+    split_by_ratios
 )
 
 
@@ -69,12 +70,21 @@ class GrammarEngine:
             else:
                 raise ValueError("Unsupported spatial operation.")
 
-            scopes = split_n(
-                node.scope,
-                axis,
-                number_of_parts=len(rule.targets),
-                min_dimension=self.min_dimension
-            )
+            # Obsługa proporcji z reguły (lub podział równej wielkości)
+            if rule.split_ratios:
+                scopes = split_by_ratios(
+                    node.scope,
+                    axis,
+                    rule.split_ratios,
+                    min_dimension=self.min_dimension
+                )
+            else:
+                scopes = split_n(
+                    node.scope,
+                    axis,
+                    number_of_parts=len(rule.targets),
+                    min_dimension=self.min_dimension
+                )
 
             if scopes is None:
                 return

@@ -14,7 +14,6 @@ from core.symbols import (
 
 
 def create_furniture_grammar():
-
     rules = ProductionRuleSet()
 
     # Główny mebel -> korpus
@@ -33,27 +32,29 @@ def create_furniture_grammar():
         )
     )
 
-    # Wariant 1: szuflady + drzwi
+    # Wariant 1: szuflady + drzwi (np. komoda z węższymi szufladami po lewej)
     rules.add_rule(
         ProductionRule(
             source=INTERIOR,
             targets=[DRAWER_STACK, DOOR_MODULE],
             spatial_operation="SPLIT_X",
-            weight=3.0
+            weight=3.0,
+            split_ratios=[0.35, 0.65]
         )
     )
 
-    # Wariant 2: otwarta półka + szuflady
+    # Wariant 2: otwarta półka + szuflady (równy podział pionowy)
     rules.add_rule(
         ProductionRule(
             source=INTERIOR,
             targets=[OPEN_MODULE, DRAWER_STACK],
-            spatial_operation="SPLIT_X",
-            weight=2.0
+            spatial_operation="SPLIT_Z",
+            weight=2.0,
+            split_ratios=[1, 1]
         )
     )
 
-    # Wariant 3: trzy moduły obok siebie
+    # Wariant 3: trzy moduły obok siebie w specyficznej proporcji
     rules.add_rule(
         ProductionRule(
             source=INTERIOR,
@@ -63,21 +64,12 @@ def create_furniture_grammar():
                 DOOR_MODULE
             ],
             spatial_operation="SPLIT_X",
-            weight=1.0
+            weight=1.0,
+            split_ratios=[0.25, 0.25, 0.50]
         )
     )
 
-    # Wariant 4: dwa moduły jeden nad drugim
-    rules.add_rule(
-        ProductionRule(
-            source=INTERIOR,
-            targets=[OPEN_MODULE, DRAWER_STACK],
-            spatial_operation="SPLIT_Z",
-            weight=2.0
-        )
-    )
-
-    # Wariant 5: cały mebel jako jeden moduł
+    # Wariant 4: cały mebel jako jeden moduł
     rules.add_rule(
         ProductionRule(
             source=INTERIOR,
