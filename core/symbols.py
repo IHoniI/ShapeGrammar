@@ -6,13 +6,16 @@ class Terminal:
     def __init__(self, name):
         self.name = name
 
-# Non-terminale
 FURNITURE = NonTerminal("FURNITURE")
 CARCASS = NonTerminal("CARCASS")
 INTERIOR = NonTerminal("INTERIOR")
 SECTION = NonTerminal("SECTION")
 
-# Terminale
-DRAWER_STACK = Terminal("DRAWER_STACK")
-DOOR_MODULE = Terminal("DOOR_MODULE")
-OPEN_MODULE = Terminal("OPEN_MODULE")
+DRAWER_STACK = NonTerminal("DRAWER_STACK")
+DOOR_MODULE = NonTerminal("DOOR_MODULE")
+OPEN_MODULE = NonTerminal("OPEN_MODULE")
+
+DRAWER_FRONT = Terminal("DRAWER_FRONT")
+DOOR_FRONT = Terminal("DOOR_FRONT")
+SHELF_SPACE = Terminal("SHELF_SPACE")
+EMPTY_SPACE = Terminal("EMPTY_SPACE")  # NOWOŚĆ: wnęka na wylot
