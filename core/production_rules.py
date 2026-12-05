@@ -9,7 +9,10 @@ from core.symbols import NonTerminal, Terminal
 class ProductionRule:
     VALID_OPERATIONS = {
         None,
-        "SPLIT_LONGEST_AXIS"
+        "SPLIT_LONGEST_AXIS",
+        "SPLIT_X",
+        "SPLIT_Y",
+        "SPLIT_Z"
     }
 
     def __init__(
@@ -69,13 +72,16 @@ class ProductionRuleSet:
             if rule.source.name == symbol.name
         ]
 
-    def get_random_rule(self, symbol):
+    def get_random_rule(self, symbol, rng=None):
         matching_rules = self.get_rules_for(symbol)
 
         if not matching_rules:
             return None
 
-        return random.choices(
+        if rng is None:
+            rng = random
+
+        return rng.choices(
             matching_rules,
             weights=[rule.weight for rule in matching_rules],
             k=1

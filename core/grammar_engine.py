@@ -1,3 +1,4 @@
+import random
 
 from core.grammar_node import GrammarNode
 from core.scope import Scope
@@ -5,33 +6,39 @@ from core.symbols import NonTerminal
 
 from core.grammar import (
     get_longest_axis,
-    get_random_split_position,
-    split_x,
-    split_y,
-    split_z, split_n
+    split_n
 )
 
 
 class GrammarEngine:
-    def __init__(self, rule_set, min_dimension=15):
+
+    def __init__(
+        self,
+        rule_set,
+        min_dimension=15,
+        random_seed=None
+    ):
         if min_dimension <= 0:
             raise ValueError("min_dimension must be positive.")
 
         self.rule_set = rule_set
         self.min_dimension = min_dimension
 
+        self.random = random.Random(random_seed)
+
     def expand_node(self, node):
         symbol = node.scope.symbol
 
-        # Terminali nie rozwijamy
         if not isinstance(symbol, NonTerminal):
             return
 
-        # Nie rozwijamy ponownie już rozwiniętego węzła
         if node.children:
             return
 
-        rule = self.rule_set.get_random_rule(symbol)
+        rule = self.rule_set.get_random_rule(
+            symbol,
+            rng=self.random
+        )
 
         if rule is None:
             return
@@ -44,21 +51,29 @@ class GrammarEngine:
                 for _ in rule.targets
             ]
 
+        else:
+            operation = rule.spatial_operation
 
-        elif rule.spatial_operation == "SPLIT_LONGEST_AXIS":
+            if operation == "SPLIT_LONGEST_AXIS":
+                axis = get_longest_axis(parent_box)
 
-            axis = get_longest_axis(parent_box)
+            elif operation == "SPLIT_X":
+                axis = "X"
+
+            elif operation == "SPLIT_Y":
+                axis = "Y"
+
+            elif operation == "SPLIT_Z":
+                axis = "Z"
+
+            else:
+                raise ValueError("Unsupported spatial operation.")
 
             scopes = split_n(
-
                 node.scope,
-
                 axis,
-
                 number_of_parts=len(rule.targets),
-
                 min_dimension=self.min_dimension
-
             )
 
             if scopes is None:
@@ -66,21 +81,20 @@ class GrammarEngine:
 
             boxes = [scope.box for scope in scopes]
 
-
-        else:
-
-            raise ValueError("Unsupported spatial operation.")
-
         for target, box in zip(rule.targets, boxes):
             child_scope = Scope(box, target)
-
             child_node = GrammarNode(child_scope)
-
             node.add_child(child_node)
 
     def expand_tree(self, root, max_depth):
-        if not isinstance(max_depth, int) or max_depth < 0:
-            raise ValueError("max_depth must be a non-negative integer.")
+        if (
+            not isinstance(max_depth, int)
+            or isinstance(max_depth, bool)
+            or max_depth < 0
+        ):
+            raise ValueError(
+                "max_depth must be a non-negative integer."
+            )
 
         self._expand_recursive(root, 0, max_depth)
 
